@@ -1,0 +1,22 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Node (in case you add tooling later)
+node_modules/
+npm-debug.log*
+yarn-error.log*
+package-lock.json
+
+# Build / output
+dist/
+build/
+
+# Local env / secrets - never commit API keys
+.env
+.env.local
+*.key
+secrets.json
