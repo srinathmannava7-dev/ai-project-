@@ -1,6 +1,9 @@
-// Authentication: salted SHA-256, session tokens in sessionStorage
+// Authentication: salted SHA-256, session tokens in sessionStorage with 24h expiry
 import { LS, SS } from './storage.js';
 import { validateEmail, validatePassword } from './utils.js';
+
+// Session lifetime: 24 hours
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
 async function sha256(msg) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
@@ -43,8 +46,9 @@ export async function doRegister(name, email, pwd) {
 
 function startSession(u) {
   const tok = 's_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+  const expiresAt = Date.now() + SESSION_TTL_MS;
   SS.set('pfm_tok', tok);
-  SS.set('pfm_sess', { name: u.name, email: u.email, tok });
+  SS.set('pfm_sess', { name: u.name, email: u.email, tok, expiresAt });
   currentUser = { name: u.name, email: u.email };
   LS.set('pfm_user', currentUser);
 }
@@ -52,8 +56,14 @@ function startSession(u) {
 export function restoreSession() {
   const s = SS.get('pfm_sess');
   const t = SS.get('pfm_tok');
-  if (s && t && s.tok === t) { currentUser = { name: s.name, email: s.email }; return true; }
-  return false;
+  if (!s || !t || s.tok !== t) return false;
+  // Check expiry - session older than 24h is invalid
+  if (s.expiresAt && Date.now() > s.expiresAt) {
+    doLogout();
+    return false;
+  }
+  currentUser = { name: s.name, email: s.email };
+  return true;
 }
 
 export function doLogout() {

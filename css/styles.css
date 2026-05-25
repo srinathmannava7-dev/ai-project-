@@ -171,3 +171,35 @@ table.dt td{padding:.6rem .7rem;font-size:.78rem;border-bottom:1px solid rgba(25
 /* Responsive */
 @media(max-width:900px){.login-wrap{grid-template-columns:1fr}.brand-side{display:none}.g2,.g3,.g65,.fg,.kg{grid-template-columns:1fr}.sb{display:none}.main{padding:1rem}}
 
+
+
+
+/* Typing indicator animation */
+.typing-dots {
+  display: inline-block;
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+  color: var(--green);
+  animation: typing-pulse 1.2s ease-in-out infinite;
+}
+@keyframes typing-pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+/* Disabled button visual feedback */
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  filter: grayscale(0.3);
+}
+
+/* Empty state polish */
+.empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--muted);
+}
+.empty-state .ico { font-size: 32px; opacity: 0.5; margin-bottom: 0.5rem; }
+.empty-state .title { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+.empty-state .desc { font-size: 0.74rem; margin-top: 0.3rem; line-height: 1.5; }
