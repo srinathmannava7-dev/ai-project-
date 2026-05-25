@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AI Finance & Fraud Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#06080e;--bg2:#0d1117;--bg3:#161c27;--w1:rgba(255,255,255,.05);--w2:rgba(255,255,255,.09);
+--green:#00e676;--green2:#69f0ae;--blue:#448aff;--red:#ff5252;--amber:#ffab40;--purple:#ce93d8;
+--text:#cdd5e0;--muted:#56647a;--dim:#2a3344;--r:12px;--rs:8px;--rl:18px;--sh:0 20px 60px rgba(0,0,0,.7)}
+html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--dim);border-radius:99px}
+a{color:var(--green);text-decoration:none}
+.bg-orbs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(120px);opacity:.08}
+.orb1{width:700px;height:700px;top:-200px;left:-250px;background:#00e676;animation:drift 20s ease-in-out infinite}
+.orb2{width:500px;height:500px;bottom:-150px;right:-150px;background:#448aff;animation:drift 26s ease-in-out infinite reverse}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,40px)}}
+</style>
+</head>
+<body>
+<div class="bg-orbs"><div class="orb orb1"></div><div class="orb orb2"></div></div>
+
+<style>
+/* Loading */
+#global-loading{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.ld-box{background:var(--bg2);border:1px solid var(--w1);padding:2rem;border-radius:var(--r);text-align:center}
+.sp{display:inline-block;width:20px;height:20px;border:3px solid var(--w1);border-top-color:var(--green);border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loading-text{margin-top:.8rem;font-size:.85rem;color:var(--text)}
+/* Pages */
+.pg{display:none;min-height:100vh;position:relative;z-index:1}.pg.on{display:flex}
+/* Login */
+#pg-login{align-items:center;justify-content:center;padding:1.5rem}
+.login-wrap{display:grid;grid-template-columns:1.1fr 1fr;max-width:960px;width:100%;border-radius:var(--rl);border:1px solid var(--w1);overflow:hidden;box-shadow:var(--sh)}
+.brand-side{background:linear-gradient(155deg,#091622,#0d1f30);padding:3rem;display:flex;flex-direction:column;gap:2rem;position:relative}
+.brand-side::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 90% 10%,rgba(0,230,118,.1),transparent 60%)}
+.b-ico{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--green),#00b358);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:var(--bg)}
+.b-logo{display:flex;align-items:center;gap:10px;position:relative}
+.b-title{font-size:1rem;font-weight:800}.b-sub{font-size:.62rem;color:var(--muted)}
+.b-hero h2{font-size:2rem;font-weight:900;line-height:1.15;letter-spacing:-1px;margin-bottom:.7rem;position:relative}
+.b-hero h2 em{font-style:normal;color:var(--green)}
+.b-hero p{color:var(--muted);font-size:.82rem;line-height:1.7}
+.b-feats{display:flex;flex-direction:column;gap:.4rem;position:relative}
+.feat{display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:var(--muted)}
+.feat::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green)}
+</style>
+
+<style>
+.form-side{background:var(--bg2);padding:2.5rem;display:flex;flex-direction:column;justify-content:center}
+.form-side h3{font-size:1.4rem;font-weight:800;margin-bottom:1rem}
+.atabs{display:flex;background:var(--bg3);border-radius:9px;padding:3px;margin-bottom:1.2rem}
+.atab{flex:1;padding:.45rem;border:none;background:transparent;color:var(--muted);font-size:.8rem;font-weight:600;cursor:pointer;border-radius:7px;font-family:inherit;transition:.2s}
+.atab.on{background:var(--w2);color:var(--text)}
+.tp{display:none}.tp.on{display:block}
+.fld{margin-bottom:.7rem}
+.fld label{font-size:.65rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:.25rem}
+.fld input{width:100%;padding:.65rem .85rem;background:var(--bg3);border:1px solid var(--w1);border-radius:var(--rs);color:var(--text);font-size:.85rem;font-family:inherit;outline:none;transition:.2s}
+.fld input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(0,230,118,.1)}
+.btn-p{width:100%;padding:.72rem;background:linear-gradient(90deg,var(--green),var(--green2));border:none;border-radius:var(--rs);color:var(--bg);font-size:.87rem;font-weight:800;cursor:pointer;transition:.2s;margin-top:.3rem}
+.btn-p:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.sw{text-align:center;margin-top:.8rem;font-size:.75rem;color:var(--muted)}
+.sw a{color:var(--green);font-weight:700}
+.gen-err{font-size:.72rem;color:var(--red);margin:.3rem 0;display:none}
+.gen-err.on{display:block}
+.pstr{height:3px;background:var(--w1);border-radius:99px;margin-top:.25rem;overflow:hidden}
+.pstr-fill{height:100%;border-radius:99px;transition:.3s;width:0}
+.phint{font-size:.62rem;color:var(--muted);margin-top:.2rem}
+/* App layout */
+#pg-app{flex-direction:row}
+.sb{width:210px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--w1);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0}
+.sb-top{padding:1rem .9rem .8rem;border-bottom:1px solid var(--w1)}
+.sb-lg{display:flex;align-items:center;gap:8px}
+.sb-ico{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,var(--green),#00b358);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;color:var(--bg)}
+.sb-nm{font-size:.82rem;font-weight:800}.sb-sm{font-size:.57rem;color:var(--muted)}
+.sb-nav{padding:.7rem .5rem;flex:1}
+.nv-sec{font-size:.55rem;color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:.05rem .5rem;margin:.7rem 0 .25rem}
+.nv{display:flex;align-items:center;gap:.5rem;padding:.48rem .6rem;border-radius:var(--rs);cursor:pointer;color:var(--muted);font-size:.78rem;font-weight:500;transition:.18s;margin-bottom:.04rem}
+.nv:hover{background:var(--w1);color:var(--text)}
+.nv.on{background:rgba(0,230,118,.07);color:var(--green)}
+.ni{font-size:12px;width:15px;text-align:center}
+.nb{background:var(--red);color:#fff;font-size:.55rem;padding:1px 5px;border-radius:99px;margin-left:auto;display:none}
+.nb.show{display:inline}
+.sb-bot{padding:.7rem .8rem;border-top:1px solid var(--w1)}
+.su{display:flex;align-items:center;gap:.5rem}
+.uav{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--blue));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.62rem;color:var(--bg)}
+.un{font-size:.72rem;font-weight:700}.ue{font-size:.6rem;color:var(--muted)}
+.ulg{margin-left:auto;cursor:pointer;color:var(--muted);background:none;border:none;font-size:12px}.ulg:hover{color:var(--red)}
+</style>
+
+<style>
+.main{flex:1;overflow-y:auto;padding:1.5rem 1.7rem;min-height:100vh}
+.sec{display:none}.sec.on{display:block}
+.sechead{margin-bottom:1.3rem}
+.sechead h1{font-size:1.35rem;font-weight:800;letter-spacing:-.4px}
+.sechead p{color:var(--muted);font-size:.8rem;margin-top:.2rem}
+.card{background:var(--bg2);border:1px solid var(--w1);border-radius:var(--r);padding:1.1rem;margin-bottom:.8rem}
+.ct{font-size:.62rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.6rem}
+.kg{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-bottom:1rem}
+.kp{background:var(--bg2);border:1px solid var(--w1);border-radius:var(--r);padding:1rem;position:relative}
+.kl{font-size:.62rem;color:var(--muted);font-weight:700;text-transform:uppercase}
+.kv{font-size:1.5rem;font-weight:900;margin:.15rem 0;font-family:'JetBrains Mono',monospace}
+.ks{font-size:.7rem;color:var(--muted)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem}
+.g65{display:grid;grid-template-columns:1.7fr 1fr;gap:.8rem}
+.mb{margin-bottom:.8rem}
+.cw{position:relative;height:220px;margin-top:.3rem}
+/* Table */
+.tw{overflow-x:auto}
+table.dt{width:100%;border-collapse:collapse}
+table.dt th{font-size:.6rem;color:var(--muted);font-weight:700;text-transform:uppercase;padding:.4rem .7rem;text-align:left;border-bottom:1px solid var(--w1)}
+table.dt td{padding:.6rem .7rem;font-size:.78rem;border-bottom:1px solid rgba(255,255,255,.02)}
+.chip{display:inline-flex;padding:.15rem .5rem;border-radius:99px;font-size:.65rem;font-weight:700}
+.chip.safe{background:rgba(0,230,118,.1);color:var(--green)}
+.chip.fraud{background:rgba(255,82,82,.1);color:var(--red)}
+.chip.warn{background:rgba(255,171,64,.1);color:var(--amber)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:.3rem}
+/* Alerts */
+.al{display:flex;gap:.6rem;padding:.75rem .8rem;border-radius:10px;border:1px solid;margin-bottom:.4rem}
+.al.crit{border-color:rgba(255,82,82,.2);background:rgba(255,82,82,.04)}
+.al.warn{border-color:rgba(255,171,64,.2);background:rgba(255,171,64,.04)}
+.al.ok{border-color:rgba(0,230,118,.2);background:rgba(0,230,118,.04)}
+.al-title{font-size:.77rem;font-weight:700}.al-desc{font-size:.7rem;color:var(--muted)}
+/* Forms */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:.8rem}
+.fi{margin-bottom:.65rem}
+.fi label{font-size:.62rem;color:var(--muted);font-weight:700;text-transform:uppercase;display:block;margin-bottom:.22rem}
+.fi input,.fi select{width:100%;padding:.6rem .8rem;background:var(--bg3);border:1px solid var(--w1);border-radius:var(--rs);color:var(--text);font-size:.82rem;font-family:inherit;outline:none}
+.fi input:focus,.fi select:focus{border-color:var(--green)}
+.bg{padding:.65rem 1.4rem;background:linear-gradient(90deg,var(--green),var(--green2));border:none;border-radius:var(--rs);color:var(--bg);font-weight:800;font-size:.82rem;cursor:pointer;transition:.18s}
+.bg:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.bsec{padding:.6rem 1.1rem;background:transparent;border:1px solid var(--w1);border-radius:var(--rs);color:var(--text);font-size:.8rem;cursor:pointer;transition:.18s}
+.bsec:hover{background:var(--w1)}
+</style>
+
+<style>
+/* Upload zone */
+.uz{border:2px dashed var(--w1);border-radius:var(--r);padding:2rem 1.5rem;text-align:center;cursor:pointer;transition:.2s;position:relative}
+.uz:hover{border-color:var(--green);background:rgba(0,230,118,.03)}
+.uz input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.u-ico{font-size:34px;margin-bottom:.4rem}.u-title{font-size:.88rem;font-weight:700}.u-sub{font-size:.74rem;color:var(--muted)}
+.oout{display:none}.oout.on{display:block}
+.or{display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--w1)}
+.or:last-child{border:none}
+.ol2{font-size:.68rem;color:var(--muted)}.ov{font-size:.8rem;font-weight:700}
+/* Chat */
+.cbox{height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:.5rem;margin-bottom:.7rem}
+.msg{display:flex;gap:.5rem;align-items:flex-start}
+.msg.me{flex-direction:row-reverse}
+.mav{width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:900;flex-shrink:0}
+.mav.ai{background:linear-gradient(135deg,var(--green),var(--green2));color:var(--bg)}
+.mav.u{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff}
+.mb2{background:var(--bg3);border-radius:10px;padding:.55rem .8rem;font-size:.79rem;line-height:1.6;max-width:80%}
+.msg.me .mb2{background:rgba(0,230,118,.07);border:1px solid rgba(0,230,118,.12)}
+.cir{display:flex;gap:.4rem}
+.cir input{flex:1;padding:.6rem .8rem;background:var(--bg3);border:1px solid var(--w1);border-radius:var(--rs);color:var(--text);font-size:.82rem;outline:none}
+.cir input:focus{border-color:var(--green)}
+.qc{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.6rem}
+.qch{padding:.22rem .6rem;background:var(--bg3);border:1px solid var(--w1);border-radius:99px;font-size:.68rem;color:var(--muted);cursor:pointer;font-family:inherit}
+.qch:hover{border-color:var(--green);color:var(--green)}
+/* Mic */
+.mic-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--w1);background:var(--bg3);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:.2s}
+.mic-btn.listening{background:rgba(255,82,82,.15);border-color:var(--red);color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+/* Toast */
+.toast{position:fixed;bottom:1.2rem;right:1.2rem;z-index:9998;background:var(--bg2);border:1px solid var(--w1);border-radius:var(--r);padding:.7rem .9rem;display:flex;align-items:center;gap:.5rem;box-shadow:var(--sh);max-width:300px;transform:translateY(70px);opacity:0;transition:.25s;pointer-events:none}
+.toast.on{transform:translateY(0);opacity:1}
+.tt{font-size:.76rem;font-weight:700}.ts{font-size:.67rem;color:var(--muted)}
+/* Investment cards */
+.ic{background:var(--bg2);border:1px solid var(--w1);border-radius:var(--r);padding:1rem;transition:.2s}
+.ic:hover{transform:translateY(-2px)}
+.itag{display:inline-block;padding:.12rem .5rem;border-radius:99px;font-size:.6rem;font-weight:700;margin-bottom:.4rem}
+.itag.g{background:rgba(0,230,118,.1);color:var(--green)}
+.itag.b{background:rgba(68,138,255,.1);color:var(--blue)}
+.itag.p{background:rgba(206,147,216,.1);color:var(--purple)}
+.ititle{font-size:.88rem;font-weight:800;margin-bottom:.2rem}
+.idesc{font-size:.72rem;color:var(--muted);line-height:1.6}
+/* Infobox */
+.infobox{border-radius:9px;padding:.6rem .8rem;font-size:.74rem;line-height:1.5;margin-bottom:.7rem}
+.infobox.info{background:rgba(68,138,255,.07);border:1px solid rgba(68,138,255,.2);color:var(--blue)}
+.infobox.good{background:rgba(0,230,118,.06);border:1px solid rgba(0,230,118,.15);color:var(--green)}
+/* Responsive */
+@media(max-width:900px){.login-wrap{grid-template-columns:1fr}.brand-side{display:none}.g2,.g3,.g65,.fg,.kg{grid-template-columns:1fr}.sb{display:none}.main{padding:1rem}}
+</style>
+
+
+<!-- Loading Overlay -->
+<div id="global-loading"><div class="ld-box"><div class="sp" style="width:30px;height:30px"></div><div id="loading-text">Processing...</div></div></div>
+
+<!-- LOGIN PAGE -->
+<div class="pg on" id="pg-login">
+<div class="login-wrap">
+<div class="brand-side">
+<div class="b-logo"><div class="b-ico">AI</div><div><div class="b-title">AI Finance Monitor</div><div class="b-sub">Groq AI + Tesseract OCR</div></div></div>
+<div class="b-hero"><h2>Smart money.<br><em>Zero fraud.</em></h2><p>Heuristic fraud detection, local OCR with Tesseract.js, AI chatbot powered by Groq, speech-to-text, and investment guidance.</p></div>
+<div class="b-feats">
+<div class="feat">4-layer heuristic fraud scoring</div>
+<div class="feat">Tesseract.js local image OCR + Groq parsing</div>
+<div class="feat">AI chatbot with Groq LLaMA 3.3</div>
+<div class="feat">Speech-to-text input</div>
+<div class="feat">Investment advice engine</div>
+<div class="feat">Salted SHA-256 password hashing</div>
+</div>
+</div>
+<div class="form-side">
+<h3>Welcome</h3>
+<div class="atabs"><button class="atab on" id="tb-si">Sign In</button><button class="atab" id="tb-rg">Register</button></div>
+<div id="tp-si" class="tp on">
+<div class="fld"><label>Email</label><input type="email" id="si-e" placeholder="you@gmail.com"></div>
+<div class="fld"><label>Password</label><input type="password" id="si-p" placeholder="********"></div>
+<div id="si-err" class="gen-err"></div>
+<button class="btn-p" id="si-btn">Sign In</button>
+<div class="sw">No account? <a href="#" id="go-reg">Register</a></div>
+</div>
+<div id="tp-rg" class="tp">
+<div class="fld"><label>Full Name</label><input type="text" id="rg-n" placeholder="Your name"></div>
+<div class="fld"><label>Email (Gmail)</label><input type="email" id="rg-e" placeholder="you@gmail.com"></div>
+<div class="fld"><label>Password</label><input type="password" id="rg-p" placeholder="8+ chars, A-Z, 0-9, special"><div class="pstr"><div class="pstr-fill" id="pf"></div></div><div class="phint">Min 8, 1 uppercase, 1 number, 1 special char</div></div>
+<div class="fld"><label>Confirm Password</label><input type="password" id="rg-p2" placeholder="Repeat password"></div>
+<div id="rg-err" class="gen-err"></div>
+<button class="btn-p" id="rg-btn">Create Account</button>
+<div class="sw">Have account? <a href="#" id="go-si">Sign in</a></div>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- MAIN APP -->
+<div class="pg" id="pg-app">
+<nav class="sb">
+<div class="sb-top"><div class="sb-lg"><div class="sb-ico">AI</div><div><div class="sb-nm">Finance AI</div><div class="sb-sm">Fraud Monitor</div></div></div></div>
+<div class="sb-nav">
+<div class="nv-sec">Main</div>
+<div class="nv on" data-s="dash"><span class="ni">⬡</span>Dashboard</div>
+<div class="nv" data-s="fraud"><span class="ni">!</span>Fraud Center<span class="nb" id="fb"></span></div>
+<div class="nv" data-s="txns"><span class="ni">≡</span>Transactions</div>
+<div class="nv" data-s="ocr"><span class="ni">▣</span>OCR Scanner</div>
+<div class="nv-sec">Finance</div>
+<div class="nv" data-s="add"><span class="ni">+</span>Add Expense</div>
+<div class="nv" data-s="budget"><span class="ni">○</span>Budget</div>
+<div class="nv" data-s="invest"><span class="ni">↗</span>Investments</div>
+<div class="nv-sec">Tools</div>
+<div class="nv" data-s="chat"><span class="ni">◆</span>AI Chatbot</div>
+<div class="nv" data-s="settings"><span class="ni">⚙</span>Settings</div>
+</div>
+<div class="sb-bot"><div class="su"><div class="uav" id="uav">U</div><div><div class="un" id="uname">User</div><div class="ue" id="uemail">-</div></div><button class="ulg" id="logout-btn">⏻</button></div></div>
+</nav>
+<main class="main">
+<!-- Dashboard -->
+<div class="sec on" id="sec-dash"><div class="sechead"><h1>Financial Overview</h1><p>Live from your transactions</p></div><div class="kg" id="kg"></div><div class="g65 mb"><div class="card"><div class="ct">Spending Trend (7 days)</div><div class="cw"><canvas id="c-spend"></canvas></div></div><div class="card"><div class="ct">Category Distribution</div><div class="cw"><canvas id="c-cat"></canvas></div></div></div><div class="g2"><div class="card"><div class="ct">Recent Transactions</div><div class="tw"><table class="dt"><thead><tr><th>Merchant</th><th>Category</th><th>Amount</th><th>Status</th></tr></thead><tbody id="d-txn"></tbody></table></div></div><div class="card"><div class="ct">Fraud Alerts</div><div id="d-alerts"></div></div></div></div>
+<!-- Fraud -->
+<div class="sec" id="sec-fraud"><div class="sechead"><h1>Fraud Detection Center</h1><p>Heuristic analysis inspired by anomaly detection</p></div><div class="g3 mb"><div class="card"><div class="ct">Critical</div><div class="kv" id="fc-c" style="color:var(--red)">0</div></div><div class="card"><div class="ct">Warnings</div><div class="kv" id="fc-w" style="color:var(--amber)">0</div></div><div class="card"><div class="ct">Safe</div><div class="kv" id="fc-s" style="color:var(--green)">0</div></div></div><div class="card"><div class="ct">Alerts</div><div id="f-alerts"></div></div></div>
+<!-- Transactions -->
+<div class="sec" id="sec-txns"><div class="sechead"><h1>Transactions</h1><p><span id="txn-c">0</span> records</p></div><div class="card"><div class="tw"><table class="dt"><thead><tr><th>Date</th><th>Merchant</th><th>Category</th><th>Amount</th><th>Method</th><th>Score</th><th>Status</th><th></th></tr></thead><tbody id="all-txn"></tbody></table></div><div style="margin-top:.8rem;display:flex;gap:.4rem"><button class="bsec" id="exp-csv">Export CSV</button><button class="bsec" id="clr-all">Clear All</button></div></div></div>
+<!-- OCR -->
+<div class="sec" id="sec-ocr"><div class="sechead"><h1>OCR Scanner</h1><p>Upload receipt image → Tesseract.js extracts text → Groq parses transaction</p></div><div class="g65"><div><div class="card"><div class="uz"><input type="file" id="ocr-f" accept="image/jpeg,image/png,image/webp,image/jpg"><div class="u-ico">📄</div><div class="u-title">Click or drag receipt</div><div class="u-sub">JPG, PNG, WEBP (max 5MB)</div></div></div><div class="card oout" id="obox" style="margin-top:.8rem"><div class="ct">Extracted Data</div><div id="o-rows"></div><div style="margin-top:.8rem;display:flex;gap:.4rem"><button class="bg" id="save-ocr">Save Transaction</button><button class="bsec" id="clr-ocr">Clear</button></div></div></div><div class="card"><div class="ct">How it works</div><div class="infobox info">1. Tesseract.js runs OCR locally in your browser<br>2. Extracted text sent to Groq for intelligent parsing<br>3. Falls back to local regex parser if Groq fails<br>4. No images leave your device</div></div></div></div>
+
+<!-- Add Expense -->
+<div class="sec" id="sec-add"><div class="sechead"><h1>Add Expense</h1></div><div class="g65"><div class="card"><div class="fg"><div class="fi"><label>Merchant</label><input id="e-m" placeholder="e.g. Swiggy"></div><div class="fi"><label>Amount (Rs)</label><input id="e-a" type="number" min="0"></div><div class="fi"><label>Category</label><select id="e-c"><option>Food</option><option>Travel</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Entertainment</option><option>Education</option><option>Other</option></select></div><div class="fi"><label>Date</label><input id="e-d" type="date"></div><div class="fi"><label>Method</label><select id="e-pm"><option>UPI</option><option>Card</option><option>Cash</option><option>Net Banking</option></select></div><div class="fi"><label>Notes</label><input id="e-n" placeholder="Optional"></div></div><button class="bg" id="add-exp-btn">Save & Analyse</button></div><div class="card"><div class="ct">Fraud Analysis</div><div id="f-out">Fill form and save to see analysis.</div></div></div></div>
+<!-- Budget -->
+<div class="sec" id="sec-budget"><div class="sechead"><h1>Budget Planner</h1></div><div class="card"><div id="blist"></div><div class="cw"><canvas id="c-bgt"></canvas></div></div><div class="card"><div class="ct">Tips</div><div id="btips"></div></div></div>
+<!-- Investments -->
+<div class="sec" id="sec-invest"><div class="sechead"><h1>Investment Ideas</h1><p>Based on your savings rate and spending patterns</p></div><div class="infobox good" id="inv-sum">Add transactions to get personalized advice.</div><div class="g3" id="inv-cards"></div></div>
+<!-- Chatbot -->
+<div class="sec" id="sec-chat"><div class="sechead"><h1>AI Chatbot</h1><p>Powered by Groq LLaMA 3.3. Local fallback if no key.</p></div><div class="card"><div class="cbox" id="chat-msgs"></div><div class="qc" id="qchips"></div><div class="cir"><button class="mic-btn" id="mic-btn" title="Speech to text">🎤</button><input id="cin" placeholder="Ask about finances..."><button class="bg" id="send-btn">Send</button></div></div></div>
+<!-- Settings -->
+<div class="sec" id="sec-settings"><div class="sechead"><h1>Settings</h1></div><div class="g2"><div class="card"><div class="ct">Profile & Budget</div><div class="fi"><label>Name</label><input id="s-nm"></div><div class="fi"><label>Email</label><input id="s-em" readonly></div><div class="fi"><label>Monthly Budget (Rs)</label><input id="s-bg" type="number"></div><button class="bg" id="save-cfg">Save</button></div><div class="card"><div class="ct">Groq API Key</div><p style="font-size:.74rem;color:var(--muted);margin-bottom:.5rem">Get free key from <a href="https://console.groq.com" target="_blank">console.groq.com</a></p><div class="fi"><input type="password" id="api-inp" placeholder="gsk_..."></div><div style="display:flex;gap:.4rem;flex-wrap:wrap"><button class="bg" id="save-key">Save Key</button><button class="bsec" id="test-key">Test</button><button class="bsec" id="rm-key">Remove</button></div><div id="key-st" style="margin-top:.5rem;font-size:.72rem"></div><div class="infobox info" style="margin-top:.6rem">Key stored in sessionStorage only. Clears when tab closes.</div></div></div></div>
+</main>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><div class="tt" id="t-title"></div><div class="ts" id="t-sub"></div></div>
+
+<script>
+// ============ UTILS ============
+let toastTmr;
+function showToast(title,sub=''){const el=document.getElementById('toast');document.getElementById('t-title').textContent=title;document.getElementById('t-sub').textContent=sub;el.classList.add('on');clearTimeout(toastTmr);toastTmr=setTimeout(()=>el.classList.remove('on'),3500)}
+function showLoading(t='Processing...'){const o=document.getElementById('global-loading');document.getElementById('loading-text').textContent=t;o.style.display='flex'}
+function hideLoading(){document.getElementById('global-loading').style.display='none'}
+function safeJSON(s,d=null){try{let c=String(s).replace(/```json\s*|\s*```/gi,'').trim();const i=c.indexOf('{'),j=c.lastIndexOf('}');if(i>=0&&j>i)c=c.slice(i,j+1);return JSON.parse(c)}catch{return d}}
+function todayISO(){return new Date().toISOString().split('T')[0]}
+function fmtINR(n){return Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// ============ STORAGE ============
+const LS={g:(k,d=null)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},r:k=>{try{localStorage.removeItem(k)}catch{}}};
+const SS={g:(k,d=null)=>{try{const v=sessionStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},s:(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}},r:k=>{try{sessionStorage.removeItem(k)}catch{}}};
+
+// ============ AUTH ============
+async function sha256(msg){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(msg));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
+function genSalt(){return Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function hashPwd(p,salt){return sha256(p+':'+salt)}
+function validatePwd(p){if(!p||p.length<8)return'Min 8 characters';if(!/[A-Z]/.test(p))return'Need 1 uppercase';if(!/[0-9]/.test(p))return'Need 1 number';if(!/[^A-Za-z0-9]/.test(p))return'Need 1 special char';return null}
+function validateEmail(e){return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
+
+let currentUser=null;
+async function doLogin(email,pwd){
+  const users=LS.g('pfm_users',[]);const u=users.find(x=>x.email===email.toLowerCase());
+  if(!u)throw new Error('No account found');
+  const h=await hashPwd(pwd,u.salt);if(h!==u.hash)throw new Error('Wrong password');
+  startSession(u);return u;
+}
+async function doRegister(name,email,pwd){
+  if(!name||name.length<2)throw new Error('Name too short');
+  if(!validateEmail(email))throw new Error('Invalid email');
+  const pe=validatePwd(pwd);if(pe)throw new Error(pe);
+  const users=LS.g('pfm_users',[]);
+  if(users.find(x=>x.email===email.toLowerCase()))throw new Error('Email already registered');
+  const salt=genSalt();const hash=await hashPwd(pwd,salt);
+  const u={name:name.trim(),email:email.toLowerCase(),hash,salt,created:todayISO()};
+  users.push(u);LS.s('pfm_users',users);startSession(u);return u;
+}
+function startSession(u){const tok='s_'+Date.now()+'_'+Math.random().toString(36).slice(2);SS.s('pfm_tok',tok);SS.s('pfm_sess',{name:u.name,email:u.email,tok});currentUser={name:u.name,email:u.email};LS.s('pfm_user',currentUser)}
+function restoreSession(){const s=SS.g('pfm_sess');const t=SS.g('pfm_tok');if(s&&t&&s.tok===t){currentUser={name:s.name,email:s.email};return true}return false}
+function doLogout(){SS.r('pfm_tok');SS.r('pfm_sess');SS.r('pfm_api_key');currentUser=null;LS.r('pfm_user')}
+</script>
+
+<script>
+// ============ API ============
+function getKey(){return SS.g('pfm_api_key','')}
+function setKey(k){SS.s('pfm_api_key',k)}
+function rmKey(){SS.r('pfm_api_key')}
+function hasKey(){const k=getKey();return k&&k.startsWith('gsk_')&&k.length>=20}
+async function callGroq(prompt,sys='You are a helpful assistant.',maxTok=500){
+  const k=getKey();if(!k||!k.startsWith('gsk_'))throw new Error('No valid Groq key');
+  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+k,'Content-Type':'application/json'},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:maxTok,temperature:0.3,messages:[{role:'system',content:sys},{role:'user',content:prompt}]})});
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e?.error?.message||'Groq error '+r.status)}
+  const d=await r.json();return d?.choices?.[0]?.message?.content||'';
+}
+
+// ============ FRAUD ENGINE ============
+let transactions=[];
+function fraudScore(txn,all){
+  let score=0;const reasons=[];const others=all.filter(x=>x.id!==txn.id);
+  if(others.length>=3){const avg=others.reduce((s,x)=>s+Number(x.amount||0),0)/others.length;if(avg>0){const r=txn.amount/avg;if(r>4){score+=35;reasons.push(`${r.toFixed(1)}x your average`)}else if(r>2.5){score+=20;reasons.push(`${r.toFixed(1)}x average`)}else if(r>1.5){score+=8;reasons.push('Above average')}}}
+  const sd=all.filter(x=>x.date===txn.date&&x.id!==txn.id).length;
+  if(sd>=6){score+=22;reasons.push('6+ same day')}else if(sd>=4){score+=12;reasons.push('Many same day')}
+  if(txn.amount>=75000){score+=30;reasons.push('Very high value')}else if(txn.amount>=20000){score+=15;reasons.push('High value')}else if(txn.amount>=10000){score+=6;reasons.push('Above threshold')}
+  if(!txn.merchant||txn.merchant.length<3){score+=15;reasons.push('Unknown merchant')}
+  if(txn.category==='Other'){score+=5;reasons.push('Unknown category')}
+  if(txn.method==='Cash'&&txn.amount>=5000){score+=8;reasons.push('Large cash')}
+  score=Math.min(100,Math.max(0,score));
+  return{score,reasons:reasons.length?reasons:['Normal']}
+}
+const statusLbl=s=>s>=70?'fraud':s>=35?'warn':'safe';
+const statusTxt=s=>s>=70?'Fraud':s>=35?'Warning':'Safe';
+const statusCol=s=>s>=70?'var(--red)':s>=35?'var(--amber)':'var(--green)';
+
+// ============ STATE ============
+let cfg={budget:20000};const charts={};
+function loadState(){transactions=LS.g('pfm_txns',[]);cfg=LS.g('pfm_cfg',{budget:20000})}
+function saveTxns(){LS.s('pfm_txns',transactions)}
+function saveCfg(){LS.s('pfm_cfg',cfg)}
+function addTxn(t){const dup=transactions.find(x=>x.merchant===t.merchant&&Number(x.amount)===Number(t.amount)&&x.date===t.date);if(dup){showToast('Duplicate detected','Same merchant+amount+date');return false}transactions.unshift(t);saveTxns();refreshAll();return true}
+function delTxn(i){transactions.splice(i,1);saveTxns();refreshAll();showToast('Deleted','')}
+</script>
+
+<script>
+// ============ DASHBOARD ============
+const CAT_COL={Food:'#00e676',Shopping:'#448aff',Travel:'#ffab40',Bills:'#ce93d8',Health:'#ff5252',Entertainment:'#f48fb1',Education:'#4dd0e1',Other:'#546e7a'};
+function refreshAll(){renderDash();updateBadge()}
+function updateBadge(){const n=transactions.filter(t=>t.status==='fraud'||t.status==='warn').length;const fb=document.getElementById('fb');fb.textContent=n;fb.classList.toggle('show',n>0)}
+function renderDash(){
+  const tx=transactions;const total=tx.reduce((s,t)=>s+Number(t.amount||0),0);
+  const mo=todayISO().slice(0,7);const mSpent=tx.filter(t=>(t.date||'').startsWith(mo)).reduce((s,t)=>s+Number(t.amount||0),0);
+  const fc=tx.filter(t=>t.status==='fraud').length,wc=tx.filter(t=>t.status==='warn').length;
+  const avg=tx.length?Math.round(tx.reduce((s,t)=>s+(t.fraudScore||0),0)/tx.length):0;
+  const rem=cfg.budget-mSpent;
+  document.getElementById('kg').innerHTML=`<div class="kp"><div class="kl">Total Tracked</div><div class="kv" style="color:var(--green)">₹${fmtINR(total)}</div><div class="ks">${tx.length} txns</div></div><div class="kp"><div class="kl">This Month</div><div class="kv">₹${fmtINR(mSpent)}</div><div class="ks ${rem<0?'':''}">₹${fmtINR(Math.abs(rem))} ${rem<0?'over':'left'}</div></div><div class="kp"><div class="kl">Fraud Alerts</div><div class="kv" style="color:${statusCol(fc>0?70:wc>0?40:0)}">${fc+wc}</div><div class="ks">${fc} critical, ${wc} warnings</div></div><div class="kp"><div class="kl">Avg Risk</div><div class="kv" style="color:${statusCol(avg)}">${avg}</div><div class="ks">${avg>=60?'High':avg>=35?'Medium':'Low'} risk</div></div>`;
+  // Recent
+  document.getElementById('d-txn').innerHTML=tx.length?tx.slice(0,5).map(t=>`<tr><td>${escHtml(t.merchant)}</td><td><span class="dot" style="background:${CAT_COL[t.category]||'#888'}"></span>${t.category}</td><td>₹${fmtINR(t.amount)}</td><td><span class="chip ${t.status}">${statusTxt(t.fraudScore)}</span></td></tr>`).join(''):'<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:1.5rem">No transactions yet</td></tr>';
+  // Alerts
+  const al=tx.filter(t=>t.status==='fraud'||t.status==='warn').slice(0,3);
+  document.getElementById('d-alerts').innerHTML=al.length?al.map(t=>`<div class="al ${t.status==='fraud'?'crit':'warn'}"><div><div class="al-title">₹${fmtINR(t.amount)} — ${escHtml(t.merchant)}</div><div class="al-desc">${(t.reasons||[])[0]||'Flagged'} · Score: ${t.fraudScore}/100</div></div></div>`).join(''):'<div class="al ok"><div><div class="al-title">All Clear</div><div class="al-desc">No fraud alerts</div></div></div>';
+  drawSpendChart();drawCatChart();
+}
+function drawSpendChart(){
+  if(charts.spend)charts.spend.destroy();const c=document.getElementById('c-spend');if(!c)return;
+  const labels=[],data=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const iso=d.toISOString().split('T')[0];labels.push(d.toLocaleDateString('en-IN',{weekday:'short'}));data.push(transactions.filter(t=>t.date===iso).reduce((s,t)=>s+Number(t.amount||0),0))}
+  charts.spend=new Chart(c,{type:'line',data:{labels,datasets:[{label:'Spent',data,borderColor:'#00e676',backgroundColor:'rgba(0,230,118,.08)',fill:true,tension:.4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#56647a',font:{size:9}},grid:{color:'rgba(255,255,255,.03)'}},y:{ticks:{color:'#56647a',font:{size:9}},grid:{color:'rgba(255,255,255,.03)'}}}}})
+}
+function drawCatChart(){
+  if(charts.cat)charts.cat.destroy();const c=document.getElementById('c-cat');if(!c)return;
+  const cats=Object.keys(CAT_COL);const data=cats.map(ct=>transactions.filter(t=>t.category===ct).reduce((s,t)=>s+Number(t.amount||0),0));
+  if(!data.some(v=>v>0))return;
+  charts.cat=new Chart(c,{type:'doughnut',data:{labels:cats,datasets:[{data,backgroundColor:cats.map(x=>CAT_COL[x]),borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{color:'#cdd5e0',boxWidth:9,font:{size:9}}}}}})
+}
+</script>
+
+<script>
+// ============ TRANSACTIONS PAGE ============
+function renderTxns(){
+  document.getElementById('txn-c').textContent=transactions.length;
+  document.getElementById('all-txn').innerHTML=transactions.length?transactions.map((t,i)=>`<tr><td>${t.date}</td><td>${escHtml(t.merchant)}</td><td><span class="dot" style="background:${CAT_COL[t.category]||'#888'}"></span>${t.category}</td><td>₹${fmtINR(t.amount)}</td><td>${t.method||'-'}</td><td style="color:${statusCol(t.fraudScore)}">${t.fraudScore}/100</td><td><span class="chip ${t.status}">${statusTxt(t.fraudScore)}</span></td><td><button onclick="delTxn(${i})" style="background:none;border:none;color:var(--dim);cursor:pointer">✕</button></td></tr>`).join(''):'<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:1.5rem">No transactions</td></tr>'
+}
+// ============ FRAUD PAGE ============
+function renderFraud(){
+  const f=transactions.filter(t=>t.status==='fraud').length,w=transactions.filter(t=>t.status==='warn').length,s=transactions.filter(t=>t.status==='safe').length;
+  document.getElementById('fc-c').textContent=f;document.getElementById('fc-w').textContent=w;document.getElementById('fc-s').textContent=s;
+  const al=transactions.filter(t=>t.status!=='safe').slice(0,8);
+  document.getElementById('f-alerts').innerHTML=al.length?al.map((t,i)=>`<div class="al ${t.status==='fraud'?'crit':'warn'}"><div style="flex:1"><div class="al-title">₹${fmtINR(t.amount)} — ${escHtml(t.merchant)} (${t.date})</div><div class="al-desc">Score: ${t.fraudScore}/100 · ${(t.reasons||[]).join(', ')}</div><div style="margin-top:.4rem"><button class="bsec" style="padding:.2rem .6rem;font-size:.7rem" onclick="markSafe(${transactions.indexOf(t)})">Mark Safe</button></div></div></div>`).join(''):'<div class="al ok"><div class="al-title">No alerts</div></div>'
+}
+function markSafe(i){if(i<0||i>=transactions.length)return;transactions[i].status='safe';transactions[i].fraudScore=Math.min(15,transactions[i].fraudScore);transactions[i].reasons=['Manually verified'];saveTxns();renderFraud();refreshAll();showToast('Marked safe','')}
+
+// ============ ADD EXPENSE ============
+function addExpense(){
+  const m=document.getElementById('e-m').value.trim(),a=parseFloat(document.getElementById('e-a').value),d=document.getElementById('e-d').value;
+  if(!m||m.length<2){showToast('Merchant required','');return}if(!a||a<=0){showToast('Invalid amount','');return}if(!d){showToast('Date required','');return}
+  const txn={id:Date.now(),merchant:m,amount:a,category:document.getElementById('e-c').value,date:d,method:document.getElementById('e-pm').value,notes:document.getElementById('e-n').value||''};
+  const{score,reasons}=fraudScore(txn,transactions);txn.fraudScore=score;txn.reasons=reasons;txn.status=statusLbl(score);
+  if(addTxn(txn)){
+    document.getElementById('f-out').innerHTML=`<div class="al ${score>=70?'crit':score>=35?'warn':'ok'}"><div><div class="al-title">Score: ${score}/100 — ${statusTxt(score)}</div><div class="al-desc">${reasons.join(', ')}</div></div></div>`;
+    showToast('Saved','Score: '+score);['e-m','e-a','e-n'].forEach(x=>document.getElementById(x).value='')
+  }
+}
+// ============ OCR ============
+let ocrData=null;
+async function handleOCR(file){
+  if(!file)return;if(file.size>5*1024*1024){showToast('File too large','Max 5MB');return}
+  if(!file.type.startsWith('image/')){showToast('Images only','JPG, PNG, WEBP');return}
+  showLoading('Running OCR...');
+  try{
+    const{data:{text}}=await Tesseract.recognize(file,'eng',{logger:m=>{if(m.status==='recognizing text')document.getElementById('loading-text').textContent=`OCR: ${Math.round((m.progress||0)*100)}%`}});
+    if(!text.trim())throw new Error('No text found in image');
+    let parsed=null;
+    if(hasKey()){try{const ai=await callGroq(`Extract from this receipt text. Return ONLY JSON: {"merchant":"","date":"YYYY-MM-DD","amount":0,"category":"Food|Travel|Shopping|Bills|Health|Entertainment|Education|Other"}\n\nText: ${text.slice(0,2000)}`,'You parse receipts. Return only JSON.',400);parsed=safeJSON(ai)}catch(e){console.warn('Groq parse failed:',e)}}
+    if(!parsed)parsed=localParse(text);
+    const{score,reasons}=fraudScore({...parsed,method:'OCR',id:-1},transactions);
+    ocrData={...parsed,fraudScore:score,reasons,filename:file.name};
+    document.getElementById('o-rows').innerHTML=`<div class="or"><span class="ol2">Merchant</span><span class="ov">${escHtml(parsed.merchant)}</span></div><div class="or"><span class="ol2">Date</span><span class="ov">${parsed.date}</span></div><div class="or"><span class="ol2">Amount</span><span class="ov">₹${fmtINR(parsed.amount)}</span></div><div class="or"><span class="ol2">Category</span><span class="ov">${parsed.category}</span></div><div class="or"><span class="ol2">Fraud Score</span><span class="ov" style="color:${statusCol(score)}">${score}/100</span></div>`;
+    document.getElementById('obox').classList.add('on');showToast('OCR done','')
+  }catch(e){showToast('OCR failed',e.message)}finally{hideLoading()}
+}
+function localParse(text){
+  const amt=text.match(/(?:total|amount|₹|rs\.?)\s*[:\s]?\s*([\d,]+(?:\.\d{1,2})?)/i);
+  const dt=text.match(/\b(\d{4}[-/]\d{1,2}[-/]\d{1,2})\b/)||text.match(/\b(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})\b/);
+  let merchant='Unknown';const kw={swiggy:'Food',zomato:'Food',amazon:'Shopping',flipkart:'Shopping',uber:'Travel',ola:'Travel',netflix:'Entertainment',electricity:'Bills',hospital:'Health'};
+  let category='Other';for(const[k,v]of Object.entries(kw)){if(text.toLowerCase().includes(k)){merchant=k[0].toUpperCase()+k.slice(1);category=v;break}}
+  let date=todayISO();if(dt&&dt[0].includes('-')&&dt[0].length===10)date=dt[0];
+  return{merchant,date,amount:amt?parseFloat(amt[1].replace(/,/g,'')):0,category}
+}
+function saveOCR(){if(!ocrData||!ocrData.amount){showToast('Nothing to save','');return}const t={id:Date.now(),merchant:ocrData.merchant,amount:ocrData.amount,category:ocrData.category,date:ocrData.date||todayISO(),method:'OCR Import',notes:'From: '+ocrData.filename,fraudScore:ocrData.fraudScore,reasons:ocrData.reasons,status:statusLbl(ocrData.fraudScore)};if(addTxn(t)){showToast('Saved','');document.getElementById('obox').classList.remove('on');ocrData=null}}
+function clrOCR(){document.getElementById('obox').classList.remove('on');document.getElementById('ocr-f').value='';ocrData=null}
+</script>
+
+<script>
+// ============ BUDGET ============
+function renderBudget(){
+  const bg=cfg.budget||20000;const cats=['Food','Shopping','Travel','Bills','Health','Entertainment','Education'];
+  const alloc={Food:.20,Shopping:.15,Travel:.10,Bills:.20,Health:.10,Entertainment:.10,Education:.15};
+  const mo=todayISO().slice(0,7);const spent={};transactions.filter(t=>(t.date||'').startsWith(mo)).forEach(t=>{spent[t.category]=(spent[t.category]||0)+Number(t.amount||0)});
+  document.getElementById('blist').innerHTML=cats.map(c=>{const b=Math.round(bg*alloc[c]);const s=spent[c]||0;const p=b?Math.min(100,s/b*100):0;const col=p>=100?'var(--red)':p>=80?'var(--amber)':'var(--green)';return`<div style="margin-bottom:.6rem"><div style="display:flex;justify-content:space-between;font-size:.76rem"><span>${c}</span><span style="color:${col}">₹${fmtINR(s)} / ₹${fmtINR(b)}</span></div><div style="height:4px;background:rgba(255,255,255,.05);border-radius:99px;overflow:hidden;margin-top:.2rem"><div style="height:100%;width:${p}%;background:${col};border-radius:99px"></div></div></div>`}).join('');
+  if(charts.bgt)charts.bgt.destroy();const ctx=document.getElementById('c-bgt');if(ctx)charts.bgt=new Chart(ctx,{type:'bar',data:{labels:cats,datasets:[{label:'Budget',data:cats.map(c=>Math.round(bg*alloc[c])),backgroundColor:'rgba(68,138,255,.3)'},{label:'Spent',data:cats.map(c=>spent[c]||0),backgroundColor:'rgba(0,230,118,.5)'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#cdd5e0',font:{size:9}}}},scales:{x:{ticks:{color:'#56647a',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#56647a',font:{size:9}},grid:{color:'rgba(255,255,255,.03)'}}}}});
+  const top=Object.entries(spent).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('btips').innerHTML=top?`<div class="infobox info">Top spending: <b>${top[0]}</b> at ₹${fmtINR(top[1])}. Reducing by 15% saves ₹${fmtINR(Math.round(top[1]*.15))}/month.</div>`:'<div class="infobox info">Add transactions to get tips.</div>'
+}
+// ============ INVESTMENTS ============
+function renderInvest(){
+  const total=transactions.reduce((s,t)=>s+Number(t.amount||0),0);const mo=todayISO().slice(0,7);
+  const mSpent=transactions.filter(t=>(t.date||'').startsWith(mo)).reduce((s,t)=>s+Number(t.amount||0),0);
+  const savings=Math.max(0,cfg.budget-mSpent);const rate=cfg.budget?Math.round(savings/cfg.budget*100):0;
+  document.getElementById('inv-sum').textContent=`Total: ₹${fmtINR(total)} | Savings: ₹${fmtINR(savings)} (${rate}% rate)`;
+  document.getElementById('inv-cards').innerHTML=`
+    <div class="ic"><span class="itag g">Low Risk</span><div class="ititle">Nifty 50 SIP</div><div class="idesc">Start ₹${fmtINR(Math.max(500,Math.round(savings*.3)))}/month in index fund. 12-15% CAGR over 5+ years.</div></div>
+    <div class="ic"><span class="itag b">Safety</span><div class="ititle">Emergency Fund (FD)</div><div class="idesc">Target: ₹${fmtINR(cfg.budget*6)} (6 months expenses). Use bank FD at 7%+.</div></div>
+    <div class="ic"><span class="itag p">Tax</span><div class="ititle">ELSS Tax Saver</div><div class="idesc">Up to ₹1.5L tax deduction under 80C. 3-year lock-in equity fund.</div></div>`
+}
+// ============ CHATBOT ============
+let lastChat=0;
+const CHIPS=['Spending summary','Fraud status','How to save','Investment tips','Top category'];
+function initChat(){
+  document.getElementById('qchips').innerHTML=CHIPS.map(q=>`<button class="qch" data-q="${q}">${q}</button>`).join('');
+  document.querySelectorAll('.qch').forEach(b=>b.onclick=()=>{document.getElementById('cin').value=b.dataset.q;sendChat()});
+  addMsg('ai','Hi! I am your finance assistant. Ask me anything about spending, fraud, budget, or investments. Add a Groq key in Settings for AI answers.')
+}
+function addMsg(role,text){const box=document.getElementById('chat-msgs');const d=document.createElement('div');d.className='msg'+(role==='user'?' me':'');d.innerHTML=`<div class="mav ${role==='ai'?'ai':'u'}">${role==='ai'?'AI':'U'}</div><div class="mb2">${escHtml(text).replace(/\n/g,'<br>')}</div>`;box.appendChild(d);box.scrollTop=box.scrollHeight}
+async function sendChat(){
+  const inp=document.getElementById('cin');const msg=inp.value.trim();if(!msg)return;
+  const now=Date.now();if(now-lastChat<2000){showToast('Wait','Rate limited');return}lastChat=now;
+  inp.value='';addMsg('user',msg);
+  if(!hasKey()){addMsg('ai','[Local] '+localReply(msg));return}
+  try{
+    const ctx=`User has ${transactions.length} txns, total ₹${fmtINR(transactions.reduce((s,t)=>s+Number(t.amount||0),0))}, budget ₹${fmtINR(cfg.budget)}, ${transactions.filter(t=>t.status==='fraud').length} fraud alerts.`;
+    const reply=await callGroq(`Context: ${ctx}\nQuestion: ${msg}`,'You are a concise Indian personal finance assistant. Answer in 2-4 sentences. Use ₹.',300);
+    addMsg('ai',reply||'No response')
+  }catch(e){addMsg('ai','[Error] '+e.message+'\n'+localReply(msg))}
+}
+function localReply(m){
+  const l=m.toLowerCase();const tx=transactions;const tot=tx.reduce((s,t)=>s+Number(t.amount||0),0);
+  if(/summary|spend/.test(l))return`Total: ₹${fmtINR(tot)} across ${tx.length} transactions. Budget: ₹${fmtINR(cfg.budget)}.`;
+  if(/fraud|alert/.test(l))return`${tx.filter(t=>t.status==='fraud').length} critical, ${tx.filter(t=>t.status==='warn').length} warnings.`;
+  if(/save|budget/.test(l))return'Reduce your top category by 15%. Use 48-hour rule for impulse buys.';
+  if(/invest/.test(l))return'Start with: 1) Emergency FD (6 months), 2) Nifty 50 SIP (₹500/mo), 3) ELSS for tax saving.';
+  return`I can help with spending, fraud, budget, investments. Add Groq key in Settings for AI answers.`
+}
+</script>
+
+<script>
+// ============ SPEECH TO TEXT ============
+let recognition=null;let isListening=false;
+function initSpeech(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){document.getElementById('mic-btn').style.display='none';return}
+  recognition=new SR();recognition.continuous=false;recognition.interimResults=false;recognition.lang='en-IN';
+  recognition.onresult=e=>{const t=e.results[0][0].transcript;document.getElementById('cin').value=t;stopListening();showToast('Heard',t.slice(0,40))};
+  recognition.onerror=()=>stopListening();recognition.onend=()=>stopListening()
+}
+function toggleMic(){if(isListening)stopListening();else startListening()}
+function startListening(){if(!recognition)return;try{recognition.start();isListening=true;document.getElementById('mic-btn').classList.add('listening')}catch{}}
+function stopListening(){isListening=false;document.getElementById('mic-btn').classList.remove('listening');try{recognition.stop()}catch{}}
+
+// ============ SETTINGS ============
+function renderSettings(){
+  if(currentUser){document.getElementById('s-nm').value=currentUser.name||'';document.getElementById('s-em').value=currentUser.email||''}
+  document.getElementById('s-bg').value=cfg.budget;
+  document.getElementById('key-st').innerHTML=hasKey()?'<span style="color:var(--green)">✓ Key active</span>':'<span style="color:var(--muted)">No key set</span>'
+}
+
+// ============ CSV EXPORT ============
+function expCSV(){
+  if(!transactions.length){showToast('No data','');return}
+  const h='Date,Merchant,Category,Amount,Method,FraudScore,Status';
+  const rows=transactions.map(t=>[t.date,`"${t.merchant}"`,t.category,t.amount,t.method||'',t.fraudScore,t.status].join(','));
+  const b=new Blob([h+'\n'+rows.join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='finance_export_'+todayISO()+'.csv';a.click();showToast('Exported',transactions.length+' rows')
+}
+
+// ============ NAVIGATION ============
+function goTo(id){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.nv').forEach(n=>n.classList.remove('on'));
+  document.getElementById('sec-'+id)?.classList.add('on');
+  document.querySelector(`.nv[data-s="${id}"]`)?.classList.add('on');
+  if(id==='dash')refreshAll();else if(id==='fraud')renderFraud();else if(id==='txns')renderTxns();
+  else if(id==='budget')renderBudget();else if(id==='invest')renderInvest();else if(id==='settings')renderSettings()
+}
+
+// ============ INIT ============
+function showLogin(){document.getElementById('pg-login').classList.add('on');document.getElementById('pg-app').classList.remove('on')}
+function showApp(){
+  document.getElementById('pg-login').classList.remove('on');document.getElementById('pg-app').classList.add('on');
+  if(currentUser){document.getElementById('uav').textContent=(currentUser.name||'U')[0].toUpperCase();document.getElementById('uname').textContent=currentUser.name;document.getElementById('uemail').textContent=currentUser.email}
+  loadState();refreshAll();initChat();initSpeech();document.getElementById('e-d').value=todayISO()
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  // Auth tabs
+  document.getElementById('tb-si').onclick=()=>{document.getElementById('tb-si').classList.add('on');document.getElementById('tb-rg').classList.remove('on');document.getElementById('tp-si').classList.add('on');document.getElementById('tp-rg').classList.remove('on')};
+  document.getElementById('tb-rg').onclick=()=>{document.getElementById('tb-rg').classList.add('on');document.getElementById('tb-si').classList.remove('on');document.getElementById('tp-rg').classList.add('on');document.getElementById('tp-si').classList.remove('on')};
+  document.getElementById('go-reg').onclick=e=>{e.preventDefault();document.getElementById('tb-rg').click()};
+  document.getElementById('go-si').onclick=e=>{e.preventDefault();document.getElementById('tb-si').click()};
+  // Password strength
+  document.getElementById('rg-p').addEventListener('input',e=>{const p=e.target.value;let s=0;if(p.length>=8)s++;if(/[A-Z]/.test(p))s++;if(/[0-9]/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;const f=document.getElementById('pf');f.style.width=[0,25,50,75,100][s]+'%';f.style.background=['#56647a','#ff5252','#ffab40','#ffab40','#00e676'][s]});
+  // Login
+  document.getElementById('si-btn').onclick=async()=>{const err=document.getElementById('si-err');err.classList.remove('on');try{await doLogin(document.getElementById('si-e').value.trim(),document.getElementById('si-p').value);showApp()}catch(e){err.textContent=e.message;err.classList.add('on')}};
+  document.getElementById('si-p').onkeydown=e=>{if(e.key==='Enter')document.getElementById('si-btn').click()};
+  // Register
+  document.getElementById('rg-btn').onclick=async()=>{const err=document.getElementById('rg-err');err.classList.remove('on');const p=document.getElementById('rg-p').value,p2=document.getElementById('rg-p2').value;if(p!==p2){err.textContent='Passwords do not match';err.classList.add('on');return}try{await doRegister(document.getElementById('rg-n').value,document.getElementById('rg-e').value,p);showToast('Account created','');showApp()}catch(e){err.textContent=e.message;err.classList.add('on')}};
+  // Sidebar nav
+  document.querySelectorAll('.nv[data-s]').forEach(n=>n.onclick=()=>goTo(n.dataset.s));
+  // Logout
+  document.getElementById('logout-btn').onclick=()=>{doLogout();showLogin();showToast('Logged out','')};
+  // Add expense
+  document.getElementById('add-exp-btn').onclick=addExpense;
+  // OCR
+  document.getElementById('ocr-f').onchange=e=>{if(e.target.files[0])handleOCR(e.target.files[0])};
+  document.getElementById('save-ocr').onclick=saveOCR;
+  document.getElementById('clr-ocr').onclick=clrOCR;
+  // Transactions
+  document.getElementById('exp-csv').onclick=expCSV;
+  document.getElementById('clr-all').onclick=()=>{if(confirm('Delete ALL?')){transactions=[];saveTxns();refreshAll();showToast('Cleared','')}};
+  // Chat
+  document.getElementById('send-btn').onclick=sendChat;
+  document.getElementById('cin').onkeydown=e=>{if(e.key==='Enter')sendChat()};
+  document.getElementById('mic-btn').onclick=toggleMic;
+  // Settings
+  document.getElementById('save-cfg').onclick=()=>{cfg.budget=parseInt(document.getElementById('s-bg').value)||20000;saveCfg();showToast('Saved','');refreshAll()};
+  document.getElementById('save-key').onclick=()=>{const k=document.getElementById('api-inp').value.trim();if(!k.startsWith('gsk_')||k.length<20){showToast('Invalid key','Must start with gsk_');return}setKey(k);document.getElementById('api-inp').value='';renderSettings();showToast('Key saved','')};
+  document.getElementById('test-key').onclick=async()=>{if(!hasKey()){showToast('No key','');return}document.getElementById('key-st').innerHTML='Testing...';try{await callGroq('Say OK','Reply OK only.',10);document.getElementById('key-st').innerHTML='<span style="color:var(--green)">✓ Connected</span>';showToast('Connected','')}catch(e){document.getElementById('key-st').innerHTML='<span style="color:var(--red)">✗ '+escHtml(e.message)+'</span>'}};
+  document.getElementById('rm-key').onclick=()=>{rmKey();renderSettings();showToast('Key removed','')};
+  // Session restore
+  if(restoreSession()){showApp()}else{showLogin()}
+});
+</script>
+</body>
+</html>

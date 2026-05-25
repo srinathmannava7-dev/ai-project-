@@ -1,70 +1,34 @@
-// Groq API integration. Key is stored only in sessionStorage (per-tab).
-import { Storage } from './storage.js';
+// Groq API integration - key stored in sessionStorage only
+import { SS } from './storage.js';
 import { CONFIG } from './config.js';
 
-const KEY_NAME = 'pfm_api_key';
+export function getKey() { return SS.get('pfm_api_key', ''); }
+export function setKey(k) { SS.set('pfm_api_key', k); }
+export function rmKey() { SS.remove('pfm_api_key'); }
+export function hasKey() { const k = getKey(); return k && k.startsWith('gsk_') && k.length >= 20; }
 
-export function getApiKey() {
-  return Storage.session.get(KEY_NAME, '') || '';
-}
-export function setApiKey(key) {
-  Storage.session.set(KEY_NAME, key);
-}
-export function removeApiKey() {
-  Storage.session.remove(KEY_NAME);
-}
-export function hasValidApiKey() {
-  const k = getApiKey();
-  return typeof k === 'string' && k.startsWith('gsk_') && k.length >= 20;
-}
-
-/**
- * Call Groq Chat Completions endpoint.
- * @param {string} userPrompt
- * @param {string} systemPrompt
- * @param {number} maxTokens
- * @returns {Promise<string>} assistant message content
- */
-export async function callGroq(userPrompt, systemPrompt = 'You are a helpful assistant.', maxTokens = 600) {
-  const key = getApiKey();
-  if (!hasValidApiKey()) {
-    throw new Error('Valid Groq API key required (must start with gsk_). Add it in Settings.');
-  }
-
+export async function callGroq(prompt, sys = 'You are a helpful assistant.', maxTok = 500) {
+  const k = getKey();
+  if (!k || !k.startsWith('gsk_')) throw new Error('No valid Groq key (must start with gsk_)');
   const res = await fetch(CONFIG.GROQ_API_URL, {
     method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${key}`,
-      'Content-Type': 'application/json'
-    },
+    headers: { 'Authorization': 'Bearer ' + k, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: CONFIG.GROQ_MODEL,
-      max_tokens: maxTokens,
+      max_tokens: maxTok,
       temperature: 0.3,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt }
-      ]
+      messages: [{ role: 'system', content: sys }, { role: 'user', content: prompt }]
     })
   });
-
   if (!res.ok) {
-    let errMsg = `Groq API error ${res.status}`;
-    try {
-      const errBody = await res.json();
-      if (errBody?.error?.message) errMsg = errBody.error.message;
-    } catch {}
-    throw new Error(errMsg);
+    const e = await res.json().catch(() => ({}));
+    throw new Error(e?.error?.message || 'Groq error ' + res.status);
   }
-
-  const data = await res.json();
-  return data?.choices?.[0]?.message?.content || '';
+  const d = await res.json();
+  return d?.choices?.[0]?.message?.content || '';
 }
 
-/**
- * Quick connectivity check used by the Settings "Test Key" button.
- */
-export async function testApiKey() {
-  const reply = await callGroq('Reply with just the word: OK', 'Reply with just the word OK.', 10);
+export async function testKey() {
+  const reply = await callGroq('Say OK', 'Reply OK only.', 10);
   return reply && reply.trim().length > 0;
 }

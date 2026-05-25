@@ -2,315 +2,102 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>AI Finance & Fraud Monitor</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-<div class="bg-orbs"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
-
-<!-- Global Loading -->
-<div id="global-loading">
-  <div class="loading-box">
-    <div class="sp" style="width:32px;height:32px;"></div>
-    <div id="loading-text">Processing...</div>
-  </div>
-</div>
-
+<div class="bg-orbs"><div class="orb orb1"></div><div class="orb orb2"></div></div>
+<div id="global-loading"><div class="ld-box"><div class="sp" style="width:30px;height:30px"></div><div id="loading-text">Processing...</div></div></div>
 <!-- LOGIN PAGE -->
 <div class="pg on" id="pg-login">
-  <div class="login-wrap">
-    <div class="brand-side">
-      <div class="b-logo">
-        <div class="b-ico">AI</div>
-        <div>
-          <div class="b-title">AI Finance & Fraud Monitor</div>
-          <div class="b-sub">Groq AI · Tesseract OCR · Salted Auth</div>
-        </div>
-      </div>
-      <div class="b-hero">
-        <h2>Smart money.<br><em>Zero fraud.</em><br>Your data.</h2>
-        <p>Rule-based fraud detection, local OCR with Tesseract.js, and AI-powered transaction parsing using Groq.</p>
-        <div class="demo-badge">Demo Mode - localStorage + sessionStorage</div>
-        <div class="demo-badge" style="background:rgba(0,230,118,.09);border-color:rgba(0,230,118,.22);color:var(--green);margin-top:.3rem;">Salted SHA-256 + Session Tokens</div>
-      </div>
-      <div class="b-stats">
-        <div class="bstat"><div class="bstat-v">4-Layer</div><div class="bstat-l">Heuristic</div></div>
-        <div class="bstat"><div class="bstat-v">Tesseract</div><div class="bstat-l">Image OCR</div></div>
-        <div class="bstat"><div class="bstat-v">Groq AI</div><div class="bstat-l">Parsing</div></div>
-      </div>
-      <div class="b-feats">
-        <div class="feat">Rule-based fraud scoring (amount, velocity, category, cash)</div>
-        <div class="feat">Tesseract.js extracts text from receipt images locally</div>
-        <div class="feat">Groq AI (LLaMA 3.3) parses extracted text into transactions</div>
-        <div class="feat">Investment ideas based on your spending data</div>
-        <div class="feat">Salted SHA-256 password hashing</div>
-        <div class="feat">Session tokens clear on browser tab close</div>
-      </div>
-    </div>
-    <div class="form-side">
-      <h3>Welcome</h3>
-      <div class="atabs">
-        <button class="atab on" id="tb-si">Sign In</button>
-        <button class="atab" id="tb-rg">Register</button>
-      </div>
-      <div id="tp-si" class="tp on">
-        <div class="fld"><label>Email</label><input type="email" id="si-e" placeholder="you@example.com" autocomplete="email"></div>
-        <div class="fld"><label>Password</label><input type="password" id="si-p" placeholder="********" autocomplete="current-password"></div>
-        <div id="si-gen-err" class="gen-err"></div>
-        <button class="btn-p" id="si-btn">Sign In</button>
-        <div class="sw">No account? <a href="#" id="switch-to-reg">Register</a></div>
-      </div>
-      <div id="tp-rg" class="tp">
-        <div class="fld"><label>Full Name</label><input type="text" id="rg-n" placeholder="Your name"></div>
-        <div class="fld"><label>Email</label><input type="email" id="rg-e" placeholder="you@example.com"></div>
-        <div class="fld">
-          <label>Password</label>
-          <input type="password" id="rg-p" placeholder="8+ chars, A-Z, 0-9, special">
-          <div class="pstr"><div class="pstr-fill" id="pstr-fill"></div></div>
-          <div class="phint">Min 8 chars, 1 uppercase, 1 number, 1 special character</div>
-        </div>
-        <div class="fld"><label>Confirm Password</label><input type="password" id="rg-p2"></div>
-        <div id="rg-gen-err" class="gen-err"></div>
-        <button class="btn-p" id="rg-btn">Create Account</button>
-        <div class="sw">Have account? <a href="#" id="switch-to-si">Sign in</a></div>
-      </div>
-    </div>
-  </div>
+<div class="login-wrap">
+<div class="brand-side">
+<div class="b-logo"><div class="b-ico">AI</div><div><div class="b-title">AI Finance Monitor</div><div class="b-sub">Groq AI + Tesseract OCR</div></div></div>
+<div class="b-hero"><h2>Smart money.<br><em>Zero fraud.</em></h2><p>Heuristic fraud detection, local OCR with Tesseract.js, AI chatbot powered by Groq, speech-to-text, and investment guidance.</p></div>
+<div class="b-feats">
+<div class="feat">4-layer heuristic fraud scoring</div>
+<div class="feat">Tesseract.js local image OCR + Groq parsing</div>
+<div class="feat">AI chatbot with Groq LLaMA 3.3</div>
+<div class="feat">Speech-to-text input</div>
+<div class="feat">Investment advice engine</div>
+<div class="feat">Salted SHA-256 password hashing</div>
 </div>
+</div>
+<div class="form-side">
+<h3>Welcome</h3>
+<div class="atabs"><button class="atab on" id="tb-si">Sign In</button><button class="atab" id="tb-rg">Register</button></div>
+<div id="tp-si" class="tp on">
+<div class="fld"><label>Email</label><input type="email" id="si-e" placeholder="you@gmail.com"></div>
+<div class="fld"><label>Password</label><input type="password" id="si-p" placeholder="********"></div>
+<div id="si-err" class="gen-err"></div>
+<button class="btn-p" id="si-btn">Sign In</button>
+<div class="sw">No account? <a href="#" id="go-reg">Register</a></div>
+</div>
+<div id="tp-rg" class="tp">
+<div class="fld"><label>Full Name</label><input type="text" id="rg-n" placeholder="Your name"></div>
+<div class="fld"><label>Email (Gmail)</label><input type="email" id="rg-e" placeholder="you@gmail.com"></div>
+<div class="fld"><label>Password</label><input type="password" id="rg-p" placeholder="8+ chars, A-Z, 0-9, special"><div class="pstr"><div class="pstr-fill" id="pf"></div></div><div class="phint">Min 8, 1 uppercase, 1 number, 1 special char</div></div>
+<div class="fld"><label>Confirm Password</label><input type="password" id="rg-p2" placeholder="Repeat password"></div>
+<div id="rg-err" class="gen-err"></div>
+<button class="btn-p" id="rg-btn">Create Account</button>
+<div class="sw">Have account? <a href="#" id="go-si">Sign in</a></div>
+</div>
+</div>
+</div>
+</div>
+
 
 <!-- MAIN APP -->
 <div class="pg" id="pg-app">
-  <nav class="sb">
-    <div class="sb-top">
-      <div class="sb-lg">
-        <div class="sb-ico">AI</div>
-        <div>
-          <div class="sb-nm">Finance Monitor</div>
-          <div class="sb-sm">Fraud Detection</div>
-        </div>
-      </div>
-    </div>
-    <div class="sb-nav">
-      <div class="nv-sec">Main</div>
-      <div class="nv on" data-section="dash"><span class="ni">⬡</span>Dashboard</div>
-      <div class="nv" data-section="fraud"><span class="ni">!</span>Fraud Detection<span class="nb" id="fb"></span></div>
-      <div class="nv" data-section="txns"><span class="ni">≡</span>Transactions</div>
-      <div class="nv" data-section="ocr"><span class="ni">▣</span>OCR Scanner</div>
-      <div class="nv-sec">Finance</div>
-      <div class="nv" data-section="add"><span class="ni">+</span>Add Expense</div>
-      <div class="nv" data-section="budget"><span class="ni">○</span>Budget Planner</div>
-      <div class="nv" data-section="invest"><span class="ni">↗</span>Investment Ideas</div>
-      <div class="nv-sec">Tools</div>
-      <div class="nv" data-section="chat"><span class="ni">◆</span>AI Chatbot</div>
-      <div class="nv" data-section="settings"><span class="ni">⚙</span>Settings</div>
-    </div>
-    <div class="sb-bot">
-      <div class="su">
-        <div class="uav" id="uav">U</div>
-        <div>
-          <div class="un" id="uname">Not signed in</div>
-          <div class="ue" id="uemail">-</div>
-        </div>
-        <button class="ulg" id="logout-btn" title="Sign out">⏻</button>
-      </div>
-    </div>
-  </nav>
+<nav class="sb">
+<div class="sb-top"><div class="sb-lg"><div class="sb-ico">AI</div><div><div class="sb-nm">Finance AI</div><div class="sb-sm">Fraud Monitor</div></div></div></div>
+<div class="sb-nav">
+<div class="nv-sec">Main</div>
+<div class="nv on" data-s="dash"><span class="ni">⬡</span>Dashboard</div>
+<div class="nv" data-s="fraud"><span class="ni">!</span>Fraud Center<span class="nb" id="fb"></span></div>
+<div class="nv" data-s="txns"><span class="ni">≡</span>Transactions</div>
+<div class="nv" data-s="ocr"><span class="ni">▣</span>OCR Scanner</div>
+<div class="nv-sec">Finance</div>
+<div class="nv" data-s="add"><span class="ni">+</span>Add Expense</div>
+<div class="nv" data-s="budget"><span class="ni">○</span>Budget</div>
+<div class="nv" data-s="invest"><span class="ni">↗</span>Investments</div>
+<div class="nv-sec">Tools</div>
+<div class="nv" data-s="chat"><span class="ni">◆</span>AI Chatbot</div>
+<div class="nv" data-s="settings"><span class="ni">⚙</span>Settings</div>
+</div>
+<div class="sb-bot"><div class="su"><div class="uav" id="uav">U</div><div><div class="un" id="uname">User</div><div class="ue" id="uemail">-</div></div><button class="ulg" id="logout-btn">⏻</button></div></div>
+</nav>
+<main class="main">
+<!-- Dashboard -->
+<div class="sec on" id="sec-dash"><div class="sechead"><h1>Financial Overview</h1><p>Live from your transactions</p></div><div class="kg" id="kg"></div><div class="g65 mb"><div class="card"><div class="ct">Spending Trend (7 days)</div><div class="cw"><canvas id="c-spend"></canvas></div></div><div class="card"><div class="ct">Category Distribution</div><div class="cw"><canvas id="c-cat"></canvas></div></div></div><div class="g2"><div class="card"><div class="ct">Recent Transactions</div><div class="tw"><table class="dt"><thead><tr><th>Merchant</th><th>Category</th><th>Amount</th><th>Status</th></tr></thead><tbody id="d-txn"></tbody></table></div></div><div class="card"><div class="ct">Fraud Alerts</div><div id="d-alerts"></div></div></div></div>
+<!-- Fraud -->
+<div class="sec" id="sec-fraud"><div class="sechead"><h1>Fraud Detection Center</h1><p>Heuristic analysis inspired by anomaly detection</p></div><div class="g3 mb"><div class="card"><div class="ct">Critical</div><div class="kv" id="fc-c" style="color:var(--red)">0</div></div><div class="card"><div class="ct">Warnings</div><div class="kv" id="fc-w" style="color:var(--amber)">0</div></div><div class="card"><div class="ct">Safe</div><div class="kv" id="fc-s" style="color:var(--green)">0</div></div></div><div class="card"><div class="ct">Alerts</div><div id="f-alerts"></div></div></div>
+<!-- Transactions -->
+<div class="sec" id="sec-txns"><div class="sechead"><h1>Transactions</h1><p><span id="txn-c">0</span> records</p></div><div class="card"><div class="tw"><table class="dt"><thead><tr><th>Date</th><th>Merchant</th><th>Category</th><th>Amount</th><th>Method</th><th>Score</th><th>Status</th><th></th></tr></thead><tbody id="all-txn"></tbody></table></div><div style="margin-top:.8rem;display:flex;gap:.4rem"><button class="bsec" id="exp-csv">Export CSV</button><button class="bsec" id="clr-all">Clear All</button></div></div></div>
+<!-- OCR -->
+<div class="sec" id="sec-ocr"><div class="sechead"><h1>OCR Scanner</h1><p>Upload receipt image → Tesseract.js extracts text → Groq parses transaction</p></div><div class="g65"><div><div class="card"><div class="uz"><input type="file" id="ocr-f" accept="image/jpeg,image/png,image/webp,image/jpg"><div class="u-ico">📄</div><div class="u-title">Click or drag receipt</div><div class="u-sub">JPG, PNG, WEBP (max 5MB)</div></div></div><div class="card oout" id="obox" style="margin-top:.8rem"><div class="ct">Extracted Data</div><div id="o-rows"></div><div style="margin-top:.8rem;display:flex;gap:.4rem"><button class="bg" id="save-ocr">Save Transaction</button><button class="bsec" id="clr-ocr">Clear</button></div></div></div><div class="card"><div class="ct">How it works</div><div class="infobox info">1. Tesseract.js runs OCR locally in your browser<br>2. Extracted text sent to Groq for intelligent parsing<br>3. Falls back to local regex parser if Groq fails<br>4. No images leave your device</div></div></div></div>
 
-  <main class="main">
-    <!-- DASHBOARD -->
-    <div class="sec on" id="sec-dash">
-      <div class="sechead"><h1>Financial Overview</h1><p>Live from your transactions</p></div>
-      <div class="kg" id="kg"></div>
-      <div class="g65 mb">
-        <div class="card"><div class="ct">Spending Trend (last 7 days)</div><div class="cw"><canvas id="c-spend"></canvas></div></div>
-        <div class="card"><div class="ct">Category Distribution</div><div class="cw"><canvas id="c-cat"></canvas></div></div>
-      </div>
-      <div class="g2">
-        <div class="card">
-          <div class="ct">Recent Transactions</div>
-          <div class="tw"><table class="dt"><thead><tr><th>Merchant</th><th>Category</th><th>Amount</th><th>Status</th></tr></thead><tbody id="d-txn"></tbody></table></div>
-        </div>
-        <div class="card">
-          <div class="ct">Fraud Alerts</div>
-          <div id="d-alerts"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- FRAUD DETECTION -->
-    <div class="sec" id="sec-fraud">
-      <div class="sechead"><h1>Fraud Detection Center</h1><p>Rule-based scoring across 4 heuristic layers</p></div>
-      <div class="g3 mb">
-        <div class="card"><div class="ct">Critical</div><div class="big-num" id="fc-c" style="color:var(--red);">0</div></div>
-        <div class="card"><div class="ct">Warnings</div><div class="big-num" id="fc-w" style="color:var(--amber);">0</div></div>
-        <div class="card"><div class="ct">Safe</div><div class="big-num" id="fc-s" style="color:var(--green);">0</div></div>
-      </div>
-      <div class="card"><div class="ct">Alerts</div><div id="f-alerts"></div></div>
-    </div>
-
-    <!-- TRANSACTIONS -->
-    <div class="sec" id="sec-txns">
-      <div class="sechead"><h1>All Transactions</h1><p><span id="txn-c">0</span> records</p></div>
-      <div class="card">
-        <div class="tw">
-          <table class="dt">
-            <thead><tr><th>Date</th><th>Merchant</th><th>Category</th><th>Amount</th><th>Method</th><th>Score</th><th>Reason</th><th>Status</th><th></th></tr></thead>
-            <tbody id="all-txn"></tbody>
-          </table>
-        </div>
-        <div style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap;">
-          <button class="bsec" id="export-csv-btn">Export CSV</button>
-          <button class="bsec" id="clear-all-btn">Clear All</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- OCR -->
-    <div class="sec" id="sec-ocr">
-      <div class="sechead"><h1>OCR Scanner</h1><p>Upload a receipt image or text file. Tesseract.js extracts text locally, then Groq AI parses transaction details.</p></div>
-      <div class="g65">
-        <div>
-          <div class="card">
-            <div class="uz" id="dz">
-              <input type="file" id="ocr-f" accept="image/*,.txt,.csv,.json">
-              <div class="u-ico">📄</div>
-              <div class="u-title">Click or drag &amp; drop</div>
-              <div class="u-sub">Images (JPG/PNG, max 5MB) or text files</div>
-            </div>
-          </div>
-          <div class="card oout" id="obox" style="margin-top:.88rem;">
-            <div class="ct">Extracted Transaction</div>
-            <div id="o-rows"></div>
-            <div style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap;">
-              <button class="bg" id="save-ocr">Save Transaction</button>
-              <button class="bsec" id="clear-ocr">Clear</button>
-            </div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="ct">How it works</div>
-          <ol class="how-list">
-            <li>Upload an image or text file</li>
-            <li>Tesseract.js extracts text locally in your browser</li>
-            <li>Groq AI parses text into structured fields</li>
-            <li>Local fallback parser runs if Groq fails</li>
-            <li>Fraud score is computed and you can save</li>
-          </ol>
-          <div class="infobox info">Tesseract.js runs locally - no image leaves your device. Only extracted text is sent to Groq for parsing.</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ADD EXPENSE -->
-    <div class="sec" id="sec-add">
-      <div class="sechead"><h1>Add Expense</h1></div>
-      <div class="g65">
-        <div class="card">
-          <div class="fg">
-            <div class="fi"><label>Merchant</label><input id="e-m" placeholder="e.g. Swiggy"></div>
-            <div class="fi"><label>Amount (Rs)</label><input id="e-a" type="number" min="0" step="0.01"></div>
-            <div class="fi"><label>Category</label>
-              <select id="e-c">
-                <option>Food</option><option>Travel</option><option>Shopping</option>
-                <option>Bills</option><option>Health</option><option>Entertainment</option>
-                <option>Education</option><option>Other</option>
-              </select>
-            </div>
-            <div class="fi"><label>Date</label><input id="e-d" type="date"></div>
-            <div class="fi"><label>Payment Method</label>
-              <select id="e-pm">
-                <option>UPI</option><option>Card</option><option>Cash</option><option>Net Banking</option>
-              </select>
-            </div>
-            <div class="fi"><label>Notes (optional)</label><input id="e-n" placeholder="Any notes"></div>
-          </div>
-          <button class="bg" id="save-expense-btn">Save & Analyse</button>
-        </div>
-        <div class="card">
-          <div class="ct">Fraud Analysis</div>
-          <div id="f-out">Fill the form and click Save to analyse.</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- BUDGET -->
-    <div class="sec" id="sec-budget">
-      <div class="sechead"><h1>Budget Planner</h1></div>
-      <div class="card">
-        <div id="blist"></div>
-        <div class="cw" style="margin-top:1rem;"><canvas id="c-bgt"></canvas></div>
-      </div>
-      <div class="card" style="margin-top:.88rem;">
-        <div class="ct">Recommendations</div>
-        <div id="btips"></div>
-      </div>
-    </div>
-
-    <!-- INVESTMENTS -->
-    <div class="sec" id="sec-invest">
-      <div class="sechead"><h1>Investment Ideas</h1></div>
-      <div class="infobox good"><span id="inv-sum">Loading...</span></div>
-      <div class="g3" id="inv-cards"></div>
-    </div>
-
-    <!-- CHATBOT -->
-    <div class="sec" id="sec-chat">
-      <div class="sechead"><h1>AI Chatbot (Groq)</h1><p>Ask questions about your spending, budget, or fraud alerts.</p></div>
-      <div class="card">
-        <div class="cbox" id="chat-msgs"></div>
-        <div class="qc" id="qchips"></div>
-        <div class="cir">
-          <input id="cin" placeholder="Ask about your finances...">
-          <button class="bg" id="send-chat-btn">Send</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- SETTINGS -->
-    <div class="sec" id="sec-settings">
-      <div class="sechead"><h1>Settings</h1></div>
-      <div class="g2">
-        <div class="card">
-          <div class="ct">Profile & Budget</div>
-          <div class="fi"><label>Full Name</label><input id="s-nm"></div>
-          <div class="fi"><label>Email</label><input id="s-em" readonly></div>
-          <div class="fi"><label>Monthly Budget (Rs)</label><input id="s-bg" type="number" min="0"></div>
-          <button class="bg" id="save-cfg-btn">Save</button>
-        </div>
-        <div class="card">
-          <div class="ct">Groq API Key</div>
-          <p style="font-size:.78rem;color:var(--muted);margin-bottom:.5rem;">
-            Get your free key from <a href="https://console.groq.com" target="_blank" style="color:var(--green);">console.groq.com</a>
-          </p>
-          <div class="fi"><input type="password" id="api-key-input" placeholder="gsk_..."></div>
-          <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
-            <button class="bg" id="save-api-key">Save Key</button>
-            <button class="bsec" id="test-api-key">Test Key</button>
-            <button class="bsec" id="remove-api-key">Remove</button>
-          </div>
-          <div id="api-key-status" style="margin-top:.6rem;font-size:.78rem;"></div>
-          <div class="infobox info" style="margin-top:.8rem;">
-            Key is stored in <strong>sessionStorage</strong> and clears when you close this tab. Tesseract OCR runs entirely in your browser - only extracted text is sent to Groq.
-          </div>
-        </div>
-      </div>
-    </div>
-  </main>
+<!-- Add Expense -->
+<div class="sec" id="sec-add"><div class="sechead"><h1>Add Expense</h1></div><div class="g65"><div class="card"><div class="fg"><div class="fi"><label>Merchant</label><input id="e-m" placeholder="e.g. Swiggy"></div><div class="fi"><label>Amount (Rs)</label><input id="e-a" type="number" min="0"></div><div class="fi"><label>Category</label><select id="e-c"><option>Food</option><option>Travel</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Entertainment</option><option>Education</option><option>Other</option></select></div><div class="fi"><label>Date</label><input id="e-d" type="date"></div><div class="fi"><label>Method</label><select id="e-pm"><option>UPI</option><option>Card</option><option>Cash</option><option>Net Banking</option></select></div><div class="fi"><label>Notes</label><input id="e-n" placeholder="Optional"></div></div><button class="bg" id="add-exp-btn">Save & Analyse</button></div><div class="card"><div class="ct">Fraud Analysis</div><div id="f-out">Fill form and save to see analysis.</div></div></div></div>
+<!-- Budget -->
+<div class="sec" id="sec-budget"><div class="sechead"><h1>Budget Planner</h1></div><div class="card"><div id="blist"></div><div class="cw"><canvas id="c-bgt"></canvas></div></div><div class="card"><div class="ct">Tips</div><div id="btips"></div></div></div>
+<!-- Investments -->
+<div class="sec" id="sec-invest"><div class="sechead"><h1>Investment Ideas</h1><p>Based on your savings rate and spending patterns</p></div><div class="infobox good" id="inv-sum">Add transactions to get personalized advice.</div><div class="g3" id="inv-cards"></div></div>
+<!-- Chatbot -->
+<div class="sec" id="sec-chat"><div class="sechead"><h1>AI Chatbot</h1><p>Powered by Groq LLaMA 3.3. Local fallback if no key.</p></div><div class="card"><div class="cbox" id="chat-msgs"></div><div class="qc" id="qchips"></div><div class="cir"><button class="mic-btn" id="mic-btn" title="Speech to text">🎤</button><input id="cin" placeholder="Ask about finances..."><button class="bg" id="send-btn">Send</button></div></div></div>
+<!-- Settings -->
+<div class="sec" id="sec-settings"><div class="sechead"><h1>Settings</h1></div><div class="g2"><div class="card"><div class="ct">Profile & Budget</div><div class="fi"><label>Name</label><input id="s-nm"></div><div class="fi"><label>Email</label><input id="s-em" readonly></div><div class="fi"><label>Monthly Budget (Rs)</label><input id="s-bg" type="number"></div><button class="bg" id="save-cfg">Save</button></div><div class="card"><div class="ct">Groq API Key</div><p style="font-size:.74rem;color:var(--muted);margin-bottom:.5rem">Get free key from <a href="https://console.groq.com" target="_blank">console.groq.com</a></p><div class="fi"><input type="password" id="api-inp" placeholder="gsk_..."></div><div style="display:flex;gap:.4rem;flex-wrap:wrap"><button class="bg" id="save-key">Save Key</button><button class="bsec" id="test-key">Test</button><button class="bsec" id="rm-key">Remove</button></div><div id="key-st" style="margin-top:.5rem;font-size:.72rem"></div><div class="infobox info" style="margin-top:.6rem">Key stored in sessionStorage only. Clears when tab closes.</div></div></div></div>
+</main>
 </div>
 
 <!-- Toast -->
-<div class="toast" id="toast">
-  <div class="tio" id="tio">✓</div>
-  <div><div class="tt" id="tt"></div><div class="ts" id="ts"></div></div>
-</div>
+<div class="toast" id="toast"><div class="tt" id="t-title"></div><div class="ts" id="t-sub"></div></div>
 
-<!-- External libraries -->
+
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-
-<!-- App entry (ES module) -->
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

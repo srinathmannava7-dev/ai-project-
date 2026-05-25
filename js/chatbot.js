@@ -1,122 +1,54 @@
-// AI chatbot. Uses Groq when API key is configured, falls back to local rule-based replies.
+// AI Chatbot: Groq-powered with local fallback + rate limiting
 import { CONFIG } from './config.js';
-import { callGroq, hasValidApiKey } from './api.js';
+import { callGroq, hasKey } from './api.js';
 import { state } from './dashboard.js';
-import { showToast, formatINR } from './utils.js';
+import { showToast, fmtINR, escHtml } from './utils.js';
 
-let lastCallTs = 0;
-
-const QUICK_CHIPS = [
-  'Summarize my spending',
-  'Any fraud alerts?',
-  'How can I save more?',
-  'Investment tips',
-  'Top spending category'
-];
+let lastChat = 0;
+const CHIPS = ['Spending summary', 'Fraud status', 'How to save', 'Investment tips', 'Top category'];
 
 export function initChatbot() {
   const chips = document.getElementById('qchips');
-  if (chips) {
-    chips.innerHTML = QUICK_CHIPS.map(q => `<button class="qch" data-q="${q.replace(/"/g, '&quot;')}">${q}</button>`).join('');
-    chips.querySelectorAll('.qch').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const inp = document.getElementById('cin');
-        if (inp) inp.value = btn.dataset.q;
-        sendChatMessage(btn.dataset.q);
-      });
-    });
-  }
+  chips.innerHTML = CHIPS.map(q => `<button class="qch" data-q="${q}">${q}</button>`).join('');
+  chips.querySelectorAll('.qch').forEach(b => b.onclick = () => { document.getElementById('cin').value = b.dataset.q; sendChat(); });
+  addMsg('ai', 'Hi! I am your finance assistant. Ask about spending, fraud, budget, or investments. Add Groq key in Settings for AI answers.');
+}
+
+function addMsg(role, text) {
   const box = document.getElementById('chat-msgs');
-  if (box && box.children.length === 0) {
-    addChatMessage('ai', 'Hi! I am your finance assistant. Ask me about your spending, fraud alerts, or budget tips. Add a Groq API key in Settings to enable AI replies.');
-  }
-}
-
-export async function sendChatMessage(message) {
-  const text = String(message || '').trim();
-  if (!text) return;
-
-  const now = Date.now();
-  if (now - lastCallTs < CONFIG.CHAT_RATE_LIMIT_MS) {
-    showToast('warn', 'Slow down', 'Wait a moment before sending another message');
-    return;
-  }
-  lastCallTs = now;
-
-  addChatMessage('user', text);
-  const inp = document.getElementById('cin');
-  if (inp) inp.value = '';
-
-  if (!hasValidApiKey()) {
-    addChatMessage('ai', '[Local mode] ' + localFallbackReply(text));
-    return;
-  }
-
-  const ctx = buildContext();
-  const sys = `You are a personal finance assistant for an Indian user. Currency is rupees (Rs). Be concise (2-4 sentences). Only answer based on the user's data when relevant. User context: ${ctx}`;
-
-  try {
-    const reply = await callGroq(text, sys, 350);
-    addChatMessage('ai', reply || '(no reply)');
-  } catch (err) {
-    addChatMessage('ai', '[AI error] ' + err.message + '\n\n' + localFallbackReply(text));
-  }
-}
-
-function buildContext() {
-  const tx = state.transactions;
-  const total = tx.reduce((s, t) => s + Number(t.amount || 0), 0);
-  const fraud = tx.filter(t => t.status === 'fraud').length;
-  const warn = tx.filter(t => t.status === 'warn').length;
-  const byCat = {};
-  tx.forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + Number(t.amount || 0); });
-  const topCat = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
-  return `Transactions: ${tx.length}, Total spend: Rs ${formatINR(total)}, Budget: Rs ${formatINR(state.cfg.budget || 0)}, Fraud alerts: ${fraud + warn} (${fraud} critical), Top category: ${topCat ? topCat[0] + ' (Rs ' + formatINR(topCat[1]) + ')' : 'none'}`;
-}
-
-function localFallbackReply(msg) {
-  const m = msg.toLowerCase();
-  const tx = state.transactions;
-  const total = tx.reduce((s, t) => s + Number(t.amount || 0), 0);
-  const fraud = tx.filter(t => t.status === 'fraud').length;
-  const warn = tx.filter(t => t.status === 'warn').length;
-
-  if (m.includes('fraud') || m.includes('alert')) {
-    return `You have ${fraud} critical and ${warn} warning alerts across ${tx.length} transactions.`;
-  }
-  if (m.includes('summary') || m.includes('summarize') || m.includes('spending')) {
-    return `Total spend so far: Rs ${formatINR(total)} across ${tx.length} transactions. Budget: Rs ${formatINR(state.cfg.budget || 0)}.`;
-  }
-  if (m.includes('save') || m.includes('saving')) {
-    return 'Reduce your top spending category by 15-20% and put that money into an index fund SIP.';
-  }
-  if (m.includes('invest')) {
-    return 'Consider an emergency fund (FD), Nifty 50 index fund SIP, and ELSS for tax benefits.';
-  }
-  if (m.includes('top') || m.includes('category')) {
-    const byCat = {};
-    tx.forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + Number(t.amount || 0); });
-    const top = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
-    return top ? `Your top category is ${top[0]} at Rs ${formatINR(top[1])}.` : 'No transactions yet.';
-  }
-  return 'I can help with spending summary, fraud alerts, savings, and investment tips. Add a Groq API key in Settings for richer answers.';
-}
-
-function addChatMessage(role, text) {
-  const box = document.getElementById('chat-msgs');
-  if (!box) return;
-  const div = document.createElement('div');
-  div.className = 'msg' + (role === 'user' ? ' me' : '');
-  const av = role === 'ai' ? 'AI' : 'U';
-  div.innerHTML = `<div class="mav ${role === 'ai' ? 'ai' : 'u'}">${av}</div><div class="mb2">${escapeHtml(text)}</div>`;
-  box.appendChild(div);
+  const d = document.createElement('div');
+  d.className = 'msg' + (role === 'user' ? ' me' : '');
+  d.innerHTML = `<div class="mav ${role === 'ai' ? 'ai' : 'u'}">${role === 'ai' ? 'AI' : 'U'}</div><div class="mb2">${escHtml(text).replace(/\n/g, '<br>')}</div>`;
+  box.appendChild(d);
   box.scrollTop = box.scrollHeight;
 }
 
-function escapeHtml(str) {
-  if (str == null) return '';
-  return String(str)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
-    .replace(/\n/g, '<br>');
+export async function sendChat() {
+  const inp = document.getElementById('cin');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  const now = Date.now();
+  if (now - lastChat < CONFIG.CHAT_RATE_LIMIT_MS) { showToast('Wait', 'Rate limited'); return; }
+  lastChat = now;
+  inp.value = '';
+  addMsg('user', msg);
+
+  if (!hasKey()) { addMsg('ai', '[Local] ' + localReply(msg)); return; }
+  try {
+    const tx = state.transactions;
+    const ctx = `User has ${tx.length} txns, total ₹${fmtINR(tx.reduce((s, t) => s + Number(t.amount || 0), 0))}, budget ₹${fmtINR(state.cfg.budget)}, ${tx.filter(t => t.status === 'fraud').length} fraud alerts.`;
+    const reply = await callGroq(`Context: ${ctx}\nQuestion: ${msg}`, 'You are a concise Indian personal finance assistant. 2-4 sentences. Use ₹.', 300);
+    addMsg('ai', reply || 'No response');
+  } catch (e) { addMsg('ai', '[Error] ' + e.message + '\n' + localReply(msg)); }
+}
+
+function localReply(m) {
+  const l = m.toLowerCase();
+  const tx = state.transactions;
+  const tot = tx.reduce((s, t) => s + Number(t.amount || 0), 0);
+  if (/summary|spend/.test(l)) return `Total: ₹${fmtINR(tot)} across ${tx.length} transactions. Budget: ₹${fmtINR(state.cfg.budget)}.`;
+  if (/fraud|alert/.test(l)) return `${tx.filter(t => t.status === 'fraud').length} critical, ${tx.filter(t => t.status === 'warn').length} warnings.`;
+  if (/save|budget/.test(l)) return 'Reduce top category by 15%. Use 48-hour rule for impulse buys.';
+  if (/invest/.test(l)) return 'Start: 1) Emergency FD, 2) Nifty 50 SIP ₹500/mo, 3) ELSS for tax.';
+  return 'I help with spending, fraud, budget, investments. Add Groq key in Settings for AI.';
 }
